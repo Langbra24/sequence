@@ -105,7 +105,9 @@ export function IntroDialog({
         </Button>
 
         {notice ? (
-          <div className="stagger-section" style={stagger(0)}>
+          // The X sits at top-2 and is 24px tall, so its bottom edge is 32px
+          // down; mt-3 starts the notice at 36px, 4px clear of its hover fill.
+          <div className="stagger-section mt-3" style={stagger(0)}>
             {notice}
           </div>
         ) : null}
