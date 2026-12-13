@@ -46,9 +46,8 @@ export function Introduction() {
 
 /**
  * The dialog itself, shared by the editor's overlay above and the phone
- * version in desktop-only-notice.tsx. `notice` goes first, above the title:
- * on a phone the one thing to know before anything else is that the editor
- * isn't there yet.
+ * version in desktop-only-notice.tsx. `notice` sits right under the logo:
+ * on a phone the first thing to know is that the editor isn't there yet.
  */
 export function IntroDialog({
   onDismiss,
@@ -63,7 +62,6 @@ export function IntroDialog({
   dismissLabel?: string
 }) {
   const getStartedRef = useRef<HTMLButtonElement>(null)
-  const offset = notice ? 1 : 0
 
   // Keyboard focus starts on the overlay's main action (#45). What the
   // overlay covers, top nav included, is made inert by whoever renders it.
@@ -94,25 +92,19 @@ export function IntroDialog({
           8px within one. The copy is long enough to outgrow a short window,
           so the dialog scrolls rather than clipping. */}
       <div className="intro-dialog relative mx-4 flex max-h-[calc(100%-2rem)] w-full max-w-[535px] flex-col gap-6 overflow-y-auto rounded-xl border bg-card p-6 shadow-lg">
+        {/* top-6 centres the 24px X on the 24px wordmark: both start 24px
+            inside the 1px border (the card's padding). */}
         <Button
           variant="ghost"
           size="icon-xs"
           aria-label="Dismiss introduction"
-          className="absolute top-2 right-2 before:absolute before:-inset-1 max-md:before:-inset-2.5"
+          className="absolute top-6 right-2 z-10 before:absolute before:-inset-1 max-md:before:-inset-2.5"
           onClick={onDismiss}
         >
           <XIcon />
         </Button>
 
-        {notice ? (
-          // The X sits at top-2 and is 24px tall, so its bottom edge is 32px
-          // down; mt-3 starts the notice at 36px, 4px clear of its hover fill.
-          <div className="stagger-section mt-3" style={stagger(0)}>
-            {notice}
-          </div>
-        ) : null}
-
-        <div className="stagger-section flex flex-col gap-2" style={stagger(offset)}>
+        <div className="stagger-section flex flex-col gap-2" style={stagger(0)}>
           {/* The nav's logo at the nav's own 24px, so the title is the
               brand rather than a second spelling of it. The wordmark is
               live text, so the heading still reads "sequence". */}
@@ -120,6 +112,7 @@ export function IntroDialog({
             <Wordmark />
             <LogoMark className="size-[13px] shrink-0" />
           </h1>
+          {notice ? <div className="pb-2">{notice}</div> : null}
           <IntroParagraph>
             Sequence is an open experiment in growing software with the people who use it. A
             browser-based tool for sequencing, designing, and print-imposing a photobook or zine.
@@ -130,7 +123,7 @@ export function IntroDialog({
           </IntroParagraph>
         </div>
 
-        <div className="stagger-section flex flex-col gap-2" style={stagger(offset + 1)}>
+        <div className="stagger-section flex flex-col gap-2" style={stagger(1)}>
           <h2 className="text-sm font-medium text-foreground">Why?</h2>
           <IntroParagraph>
             I am a photographer in my spare time. I took a Magnum workshop in 2026 hosted by{" "}
@@ -148,7 +141,7 @@ export function IntroDialog({
             thing a first-time bookmaker can lose work over. It shares this
             beat's delay rather than adding another, so the focused button
             doesn't reveal any later. */}
-        <div className="stagger-section flex flex-col gap-2" style={stagger(offset + 2)}>
+        <div className="stagger-section flex flex-col gap-2" style={stagger(2)}>
           <h2 className="text-sm font-medium text-foreground">Who created this?</h2>
           <IntroParagraph>
             <SocialsPopover>Brandon Lang</SocialsPopover>, a software designer based out of KC.
@@ -163,7 +156,7 @@ export function IntroDialog({
           ref={getStartedRef}
           onClick={onDismiss}
           className="stagger-section self-start max-md:h-11 max-md:px-5"
-          style={stagger(offset + 3)}
+          style={stagger(3)}
         >
           {dismissLabel}
         </Button>
