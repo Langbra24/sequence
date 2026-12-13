@@ -98,7 +98,7 @@ export function IntroDialog({
           variant="ghost"
           size="icon-xs"
           aria-label="Dismiss introduction"
-          className="absolute top-6 right-2 before:absolute before:-inset-1 max-md:before:-inset-2.5"
+          className="absolute top-6 right-2 z-10 before:absolute before:-inset-1 max-md:before:-inset-2.5"
           onClick={onDismiss}
         >
           <XIcon />
