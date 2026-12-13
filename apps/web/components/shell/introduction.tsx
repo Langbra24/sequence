@@ -12,7 +12,7 @@ import {
 
 import { LogoMark, Wordmark } from "@/components/shell/logo-mark"
 import { Button } from "@/components/ui/button"
-import { stagger } from "@/lib/utils"
+import { cn, stagger } from "@/lib/utils"
 import { useEditorStore } from "@/state/editor-store"
 
 /**
@@ -40,15 +40,38 @@ import { useEditorStore } from "@/state/editor-store"
 export function Introduction() {
   const shouldShowOverlay = useIntroductionShowing()
   const dismissIntroduction = useEditorStore((state) => state.dismissIntroduction)
+  if (!shouldShowOverlay) return null
+  return <IntroDialog onDismiss={dismissIntroduction} className="absolute" />
+}
+
+/**
+ * The dialog itself, shared by the editor's overlay above and the phone
+ * version in desktop-only-notice.tsx. `notice` goes first, above the title:
+ * on a phone the one thing to know before anything else is that the editor
+ * isn't there yet.
+ */
+export function IntroDialog({
+  onDismiss,
+  className,
+  notice,
+  dismissLabel = "Get started",
+}: {
+  onDismiss: () => void
+  /** Positioning for the scrim: `absolute` inside the shell, `fixed` on a phone. */
+  className: string
+  notice?: ReactNode
+  dismissLabel?: string
+}) {
   const getStartedRef = useRef<HTMLButtonElement>(null)
+  const offset = notice ? 1 : 0
 
   // Keyboard focus starts on the overlay's main action (#45). What the
-  // overlay covers, top nav included, is made inert in app-shell.tsx.
+  // overlay covers, top nav included, is made inert by whoever renders it.
+  // Without preventScroll a short screen (a phone) opens the dialog scrolled
+  // to that button at the bottom, past everything it's there to say.
   useEffect(() => {
-    if (shouldShowOverlay) getStartedRef.current?.focus()
-  }, [shouldShowOverlay])
-
-  if (!shouldShowOverlay) return null
+    getStartedRef.current?.focus({ preventScroll: true })
+  }, [])
 
   return (
     // Escape does what the X does (#56). Everything else is inert while this
@@ -60,9 +83,12 @@ export function Introduction() {
       onKeyDown={(event) => {
         if (event.key !== "Escape") return
         event.stopPropagation()
-        dismissIntroduction()
+        onDismiss()
       }}
-      className="intro-overlay absolute inset-0 z-40 flex items-center justify-center bg-background/80 backdrop-blur-sm"
+      className={cn(
+        "intro-overlay inset-0 z-40 flex items-center justify-center bg-background/80 backdrop-blur-sm",
+        className,
+      )}
     >
       {/* Sizes from the Paper frame: 535px wide, 24px between sections and
           8px within one. The copy is long enough to outgrow a short window,
@@ -72,13 +98,21 @@ export function Introduction() {
           variant="ghost"
           size="icon-xs"
           aria-label="Dismiss introduction"
-          className="absolute top-2 right-2 before:absolute before:-inset-1"
-          onClick={dismissIntroduction}
+          className="absolute top-2 right-2 before:absolute before:-inset-1 max-md:before:-inset-2.5"
+          onClick={onDismiss}
         >
           <XIcon />
         </Button>
 
-        <div className="stagger-section flex flex-col gap-2" style={stagger(0)}>
+        {notice ? (
+          // The X sits at top-2 and is 24px tall, so its bottom edge is 32px
+          // down; mt-3 starts the notice at 36px, 4px clear of its hover fill.
+          <div className="stagger-section mt-3" style={stagger(0)}>
+            {notice}
+          </div>
+        ) : null}
+
+        <div className="stagger-section flex flex-col gap-2" style={stagger(offset)}>
           {/* The nav's logo at the nav's own 24px, so the title is the
               brand rather than a second spelling of it. The wordmark is
               live text, so the heading still reads "sequence". */}
@@ -96,7 +130,7 @@ export function Introduction() {
           </IntroParagraph>
         </div>
 
-        <div className="stagger-section flex flex-col gap-2" style={stagger(1)}>
+        <div className="stagger-section flex flex-col gap-2" style={stagger(offset + 1)}>
           <h2 className="text-sm font-medium text-foreground">Why?</h2>
           <IntroParagraph>
             I am a photographer in my spare time. I took a Magnum workshop in 2026 hosted by{" "}
@@ -114,7 +148,7 @@ export function Introduction() {
             thing a first-time bookmaker can lose work over. It shares this
             beat's delay rather than adding another, so the focused button
             doesn't reveal any later. */}
-        <div className="stagger-section flex flex-col gap-2" style={stagger(2)}>
+        <div className="stagger-section flex flex-col gap-2" style={stagger(offset + 2)}>
           <h2 className="text-sm font-medium text-foreground">Who created this?</h2>
           <IntroParagraph>
             <SocialsPopover>Brandon Lang</SocialsPopover>, a software designer based out of KC.
@@ -127,11 +161,11 @@ export function Introduction() {
 
         <Button
           ref={getStartedRef}
-          onClick={dismissIntroduction}
-          className="stagger-section self-start"
-          style={stagger(3)}
+          onClick={onDismiss}
+          className="stagger-section self-start max-md:h-11 max-md:px-5"
+          style={stagger(offset + 3)}
         >
-          Get started
+          {dismissLabel}
         </Button>
       </div>
     </div>
