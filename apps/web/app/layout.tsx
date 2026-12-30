@@ -6,7 +6,8 @@ import { SITE_URL } from "@/lib/site"
 import { cn } from "@/lib/utils"
 
 const TITLE = "Sequence"
-const DESCRIPTION = "Sequence, design, and print-impose a photobook or zine in the browser."
+const DESCRIPTION =
+  "A minimal browser tool for photographers to sequence, design and print a photobook or zine."
 
 // Social preview images come from Next's file convention, not from here: drop
 // opengraph-image.png (1200×630) and twitter-image.png into this folder and
